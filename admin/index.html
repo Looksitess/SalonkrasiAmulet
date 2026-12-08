@@ -78,12 +78,13 @@ body[data-season="newyear"]{--admin-season-bg:#f9eff0;--admin-season-button:#e0b
       <div class="stat"><div>Цього місяця</div><div class="stat-number" id="monthCount">0</div></div>
     </div>
     <div id="adminMessage" aria-live="polite"></div>
-    <nav class="panel" aria-label="Разделы админки" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px">
+    <nav class="panel" aria-label="Розділи адмін-панелі" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px">
       <a href="#bookingsSection" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#d99b68,#bd8050);color:#fff;text-decoration:none;font-weight:700">Записи</a>
-      <a href="./reviews.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Отзывы</a>
+      <a href="#mastersSection" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Майстри та графіки</a>
       <a href="./services.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Послуги</a>
+      <a href="./reviews.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Відгуки</a>
       <a href="./forum.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Форум</a>
-      <a href="../site-instruction.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Сайт інструкція</a>
+      <a href="../site-admin-guide.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Сайт інструкція</a>
     </nav>
     <section class="panel">
       <h2 class="section-heading">Календар записів</h2>
@@ -111,7 +112,7 @@ body[data-season="newyear"]{--admin-season-bg:#f9eff0;--admin-season-button:#e0b
       </div>
       <div id="bookings"><div class="empty">Завантаження заявок…</div></div>
     </section>
-    <section class="panel">
+    <section class="panel" id="mastersSection">
       <h2 class="section-heading">Майстри та вільні місця</h2>
       <p class="section-text">Усього 20 місць. Увімкнене місце з акаунтом показується клієнтам у формі запису. Для кожного майстра можна змінити ім’я, телефон, спеціалізацію та графік. Щоб майстер входив до системи, створіть йому окремий акаунт.</p>
       <div id="masterManager" class="master-grid"><div class="empty">Завантаження місць…</div></div>
