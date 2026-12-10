@@ -413,7 +413,7 @@ async function saveMasterSlot(slotId, options) {
   const slotUpdate = await supabaseClient.from("master_slots").update({
     display_name: display_name, phone: phone || null, specialty: specialty || null,
     enabled: enabled, updated_at: new Date().toISOString()
-  ]}).eq("id", slotId).eq("salon_id", currentProfile.salon_id);
+  }).eq("id", slotId).eq("salon_id", currentProfile.salon_id);
   if (slotUpdate.error) {
     if (!options.silent) showMessage("adminMessage", slotUpdate.error.message, false);
     return false;
