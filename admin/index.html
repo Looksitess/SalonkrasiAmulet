@@ -353,7 +353,7 @@ function openMasterAdminDialog(slotId, grant) {
   }
   pendingMasterAdminChange = { slot_id: slotId, is_admin: Boolean(grant), full_name: profile.full_name || slot.display_name };
   document.getElementById("masterAdminModalText").textContent = grant
-    ? "Надати " + pendingMasterAdminChange.full_name + " права адміністратора Stars/цього салону? Майстер отримає доступ до керування записами, послугами, майстрами та модерацією."
+    ? "Надати " + pendingMasterAdminChange.full_name + " права адміністратора цього салону? Майстер отримає доступ до керування записами, послугами, майстрами та модерацією."
     : "Скасувати права адміністратора для " + pendingMasterAdminChange.full_name + "? Обліковий запис залишиться звичайним майстром.";
   document.getElementById("masterAdminConfirmButton").textContent = grant ? "Надати права" : "Скасувати права";
   document.getElementById("masterAdminModal").hidden = false;
