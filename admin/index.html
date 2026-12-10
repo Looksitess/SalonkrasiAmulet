@@ -48,7 +48,7 @@ body[data-season="summer"]{--admin-season-bg:#edf7f5;--admin-season-button:#b6dc
 body[data-season="autumn"]{--admin-season-bg:#faf2e9;--admin-season-button:#e4c4a3;--admin-season-button-dark:#b78358;--admin-season-soft:#f5e6d6;--admin-season-line:#ead8c3;--admin-season-heading:#805d3e;--admin-season-card:#fffdf9}
 body[data-season="newyear"]{--admin-season-bg:#f9eff0;--admin-season-button:#e0b8bb;--admin-season-button-dark:#ad6e75;--admin-season-soft:#f2dfe1;--admin-season-line:#e8ced1;--admin-season-heading:#824e55;--admin-season-card:#fffafb}
 
-</style>
+.admin-modal[hidden]{display:none!important}.admin-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:rgba(20,18,15,.58)}.admin-modal-card{width:min(100%,480px);padding:24px;border-radius:18px;background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.2)}.admin-modal-card h2{margin:0 0 10px}.admin-modal-card p{line-height:1.55;margin:0 0 20px}</style>
 </head>
 <body>
 <div id="loginScreen" class="login">
@@ -85,7 +85,7 @@ body[data-season="newyear"]{--admin-season-bg:#f9eff0;--admin-season-button:#e0b
       <a href="./vacations.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Відпустки майстрів</a>
       <a href="./reviews.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Відгуки</a>
       <a href="./forum.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Форум</a>
-      <a href="../site-admin-guide.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Сайт інструкція</a>
+      <a id="adminGuideShortcut" href="../site-admin-guide.html" style="display:inline-block;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#fffaf3,#f3e7d8);color:#5a4938;text-decoration:none;font-weight:700;border:1px solid rgba(197,168,128,.42)">Сайт інструкція</a>
     </nav>
     <section class="panel">
       <h2 class="section-heading">Календар записів</h2>
@@ -224,6 +224,10 @@ async function routeSession(session) {
     document.title = salonName + " — адмін-панель";
     const heading = document.getElementById("adminHeading");
     if (heading) heading.textContent = "Адміністратор «" + salonName + "»";
+    const guideLink = document.getElementById("adminGuideShortcut");
+    if (guideLink) guideLink.href = salonName === "Stars Beauty"
+      ? "https://looksitess.github.io/Stars-Beauty/site-admin-guide.html"
+      : "../site-admin-guide.html";
     showScreen("admin");
     await Promise.all([loadBookings(), loadCalendar(), loadMasterManager()]);
     syncBookingNotificationUI();
@@ -323,6 +327,10 @@ function renderMasterManager() {
         '<p class="tiny">Після створення передайте email і пароль майстру окремо.</p>' +
         '<button type="button" onclick="createMasterAccount(\'' + slot.id + '\')">Створити акаунт</button></div></details>';
     }
+    const adminRightsButton = profile && profile.role === "master" && profile.id !== currentProfile.id
+      ? '<button type="button" onclick="openMasterAdminDialog(\\'' + slot.id + '\\',' + (!profile.is_admin) + ')">' +
+        (profile.is_admin ? 'Скасувати права адміністратора' : 'Надати права адміністратора') + '</button>'
+      : '';
     return '<article class="master-card" id="slot-' + slot.id + '">' +
       '<div class="master-heading"><strong>Місце №' + slot.slot_number + '</strong><span class="' + statusClass + '">' + statusText + '</span></div>' +
       '<div class="master-form">' +
@@ -331,10 +339,62 @@ function renderMasterManager() {
       '<div class="field"><label>Спеціалізація</label><input data-specialty value="' + escapeHtml(slot.specialty || "") + '" placeholder="Перукар, манікюр…" maxlength="120"></div>' +
       '<label class="toggle field full"><input data-enabled type="checkbox" ' + (active ? "checked" : "") + '> Підключити місце для запису</label>' +
       '</div>' +
-      '<div class="card-actions"><button type="button" onclick="saveMasterSlot(\'' + slot.id + '\')">Зберегти дані</button>' + (profile && profile.role === "master" && !profile.is_admin ? '<button type="button" class="danger" onclick="removeMaster(\'' + slot.id + '\')">Видалити майстра</button>' : '') + '</div>' +
+      '<div class="card-actions"><button type="button" onclick="saveMasterSlot(\'' + slot.id + '\')">Зберегти дані</button>' + adminRightsButton + (profile && profile.role === "master" && !profile.is_admin ? '<button type="button" class="danger" onclick="removeMaster(\'' + slot.id + '\')">Видалити майстра</button>' : '') + '</div>' +
       identityNote + accountHtml + scheduleHtml + '</article>';
   }).join("");
 }
+let pendingMasterAdminChange = null;
+function openMasterAdminDialog(slotId, grant) {
+  const slot = masterSlots.find(function(item){ return item.id === slotId; });
+  const profile = slot && masterProfiles.find(function(item){ return item.id === slot.profile_id; });
+  if (!slot || !profile || profile.id === currentProfile.id) {
+    showMessage("adminMessage", "Не вдалося знайти окремий акаунт майстра для цієї дії.", false);
+    return;
+  }
+  pendingMasterAdminChange = { slot_id: slotId, is_admin: Boolean(grant), full_name: profile.full_name || slot.display_name };
+  document.getElementById("masterAdminModalText").textContent = grant
+    ? "Надати " + pendingMasterAdminChange.full_name + " права адміністратора Stars/цього салону? Майстер отримає доступ до керування записами, послугами, майстрами та модерацією."
+    : "Скасувати права адміністратора для " + pendingMasterAdminChange.full_name + "? Обліковий запис залишиться звичайним майстром.";
+  document.getElementById("masterAdminConfirmButton").textContent = grant ? "Надати права" : "Скасувати права";
+  document.getElementById("masterAdminModal").hidden = false;
+}
+function closeMasterAdminDialog() {
+  pendingMasterAdminChange = null;
+  document.getElementById("masterAdminModal").hidden = true;
+  const button = document.getElementById("masterAdminConfirmButton");
+  button.disabled = false;
+  button.textContent = "Підтвердити";
+}
+async function confirmMasterAdminChange() {
+  if (!pendingMasterAdminChange) return;
+  const button = document.getElementById("masterAdminConfirmButton");
+  const pending = pendingMasterAdminChange;
+  button.disabled = true;
+  button.textContent = "Зберігаємо…";
+  try {
+    const result = await supabaseClient.functions.invoke("manage-masters", {
+      body: { action: "set_master_admin", slot_id: pending.slot_id, is_admin: pending.is_admin }
+    });
+    if (result.error || !result.data || result.data.ok !== true) {
+      let message = result.data && result.data.error ? result.data.error : "Не вдалося змінити права адміністратора.";
+      if (result.error && result.error.context && typeof result.error.context.json === "function") {
+        try { const body = await result.error.context.json(); if (body && body.error) message = body.error; } catch (_) {}
+      }
+      showMessage("adminMessage", message, false);
+      button.disabled = false;
+      button.textContent = "Підтвердити";
+      return;
+    }
+    closeMasterAdminDialog();
+    showMessage("adminMessage", result.data.message || "Права оновлено.", true);
+    await loadMasterManager();
+  } catch (error) {
+    showMessage("adminMessage", "Не вдалося змінити права: " + (error && error.message ? error.message : "невідома помилка"), false);
+    button.disabled = false;
+    button.textContent = "Підтвердити";
+  }
+}
+
 async function saveMasterSlot(slotId, options) {
   options = options || {};
   const card = document.getElementById("slot-" + slotId);
@@ -841,5 +901,15 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<div id="masterAdminModal" class="admin-modal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="masterAdminModalTitle">
+    <h2 id="masterAdminModalTitle">Підтвердження зміни прав</h2>
+    <p id="masterAdminModalText"></p>
+    <div class="actions">
+      <button id="masterAdminConfirmButton" type="button" onclick="confirmMasterAdminChange()">Підтвердити</button>
+      <button type="button" class="secondary" onclick="closeMasterAdminDialog()">Скасувати</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
