@@ -83,7 +83,7 @@ async function showApp(){
  const r=await db.from("profiles").select("id,role,is_admin,active,salon_id").eq("id",session.user.id).maybeSingle();
  if(r.error||!r.data||!r.data.active||!(r.data.is_admin||r.data.role==="admin")){
   await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("appPanel").classList.add("hidden");
-  message("loginMessage","Цей обліковий запис не має прав адміністратора «Амулет».","err");return;
+  message("loginMessage","Цей обліковий запис не має прав адміністратора.","err");return;
  }
  profile=r.data;
  const salon=await db.from("salons").select("id,slug,name").eq("id",profile.salon_id).maybeSingle();
