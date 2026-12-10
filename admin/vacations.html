@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ec">
-<title>Відпустки майстрів — Амулет</title>
+<title>Відпустки майстрів</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f7f3ec;--card:#fffefa;--text:#302c27;--muted:#7b7267;--gold:#b49a78;--line:#e8ddcf;--red:#b42318;--green:#177245}
@@ -26,8 +26,8 @@ button.secondary{background:#f1ece4;color:var(--text);border:1px solid var(--lin
 <main class="wrap">
 <p><a href="index.html">← Адмін-панель</a> · <a href="../index.html">На сайт</a></p>
 <section id="loginPanel" class="login">
-<h1>Відпустки майстрів</h1>
-<p class="muted">Увійдіть під обліковим записом адміністратора «Амулет».</p>
+<h1>Відпустки майстрів <span class="salon-name"></span></h1>
+<p class="muted">Увійдіть під обліковим записом адміністратора свого салону.</p>
 <form id="loginForm">
 <label>Email<input id="email" type="email" autocomplete="username" required></label>
 <label>Пароль<input id="password" type="password" autocomplete="current-password" required></label>
@@ -36,7 +36,7 @@ button.secondary{background:#f1ece4;color:var(--text);border:1px solid var(--lin
 <div id="loginMessage" aria-live="polite"></div>
 </section>
 <section id="appPanel" class="hidden">
-<div class="top"><div><h1>Відпустки та тривала відсутність</h1><p class="muted">Виберіть майстра та період. На ці дати клієнти не зможуть створювати нові записи.</p></div><button class="secondary" id="logoutButton">Вийти</button></div>
+<div class="top"><div><h1>Відпустки та тривала відсутність — <span class="salon-name"></span></h1><p class="muted">Виберіть майстра та період. На ці дати клієнти не зможуть створювати нові записи.</p></div><button class="secondary" id="logoutButton">Вийти</button></div>
 <div class="panel">
 <h2>Додати відпустку</h2>
 <form id="vacationForm">
@@ -64,7 +64,7 @@ const SUPABASE_URL="https://hqbjlvryecmqemmajqyo.supabase.co";
 const SUPABASE_KEY="sb_publishable_o4SMwGNId-e5tqfTSrKWfQ_f2Ftn5j7";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let profile=null,masters=[];
+let profile=null,masters=[],salonName="";
 const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
 function message(id,text,type){$(id).innerHTML=text?'<div class="notice '+(type||"")+'">'+esc(text)+'</div>':""}
 function kyivMidnight(dateText){
@@ -86,11 +86,14 @@ async function showApp(){
   message("loginMessage","Цей обліковий запис не має прав адміністратора «Амулет».","err");return;
  }
  profile=r.data;
- const salon=await db.from("salons").select("id,slug").eq("id",profile.salon_id).maybeSingle();
- if(salon.error||salon.data?.slug!=="amulet"){
+ const salon=await db.from("salons").select("id,slug,name").eq("id",profile.salon_id).maybeSingle();
+ if(salon.error||!salon.data){
   await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("appPanel").classList.add("hidden");
-  message("loginMessage","Цей акаунт не належить салону «Амулет».","err");return;
+  message("loginMessage","Не вдалося визначити салон цього облікового запису.","err");return;
  }
+ salonName=salon.data.name||salon.data.slug||"вашого салону";
+ document.title="Відпустки майстрів — "+salonName;
+ document.querySelectorAll(".salon-name").forEach(el=>el.textContent=salonName);
  $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
  await loadMasters();
 }
