@@ -662,7 +662,7 @@ function renderBookingGroups() {
 }
 let bookingNotificationTimer = null;
 let knownBookingIds = null;
-const BOOKING_NOTIFICATIONS_KEY = "amulet_booking_notifications_enabled";
+const BOOKING_NOTIFICATIONS_KEY = "salon_booking_notifications_enabled";
 function syncBookingNotificationUI() {
   const enabled = localStorage.getItem(BOOKING_NOTIFICATIONS_KEY) === "true" &&
     ("Notification" in window) && Notification.permission === "granted";
@@ -721,7 +721,7 @@ async function checkForNewBookings(sendExisting) {
   if (knownBookingIds === null) {
     knownBookingIds = ids;
     if (sendExisting && "Notification" in window && Notification.permission === "granted") {
-      new Notification("Амулет — сповіщення увімкнено",{body:"Нові заявки перевірятимуться автоматично."});
+      new Notification("Сповіщення салону увімкнено",{body:"Нові заявки перевірятимуться автоматично."});
     }
     return;
   }
@@ -729,7 +729,7 @@ async function checkForNewBookings(sendExisting) {
   knownBookingIds = ids;
   if (newBookings.length && "Notification" in window && Notification.permission === "granted") {
     const booking = newBookings[0];
-    new Notification("Нова заявка — Амулет",{body:(booking.client_name || "Клієнт") + " · " + (booking.booking_date || "") + " " + String(booking.booking_time || "").slice(0,5)});
+    new Notification("Нова заявка",{body:(booking.client_name || "Клієнт") + " · " + (booking.booking_date || "") + " " + String(booking.booking_time || "").slice(0,5)});
     showMessage("adminMessage", "Нова заявка! Оновіть список, щоб переглянути деталі.", true);
     await loadBookings();
     await loadCalendar();
