@@ -218,14 +218,15 @@ async function routeSession(session) {
   }
   if (currentProfile.is_admin || currentProfile.role === "admin") {
     const salonResult = currentProfile.salon_id
-      ? await supabaseClient.from("salons").select("name").eq("id", currentProfile.salon_id).maybeSingle()
+      ? await supabaseClient.from("salons").select("name,slug").eq("id", currentProfile.salon_id).maybeSingle()
       : { data: null };
     const salonName = salonResult.data?.name || "Салон";
+    const salonSlug = salonResult.data?.slug || "";
     document.title = salonName + " — адмін-панель";
     const heading = document.getElementById("adminHeading");
     if (heading) heading.textContent = "Адміністратор «" + salonName + "»";
     const guideLink = document.getElementById("adminGuideShortcut");
-    if (guideLink) guideLink.href = salonName === "Stars Beauty"
+    if (guideLink) guideLink.href = salonSlug === "stars-beauty"
       ? "https://looksitess.github.io/Stars-Beauty/site-admin-guide.html"
       : "../site-admin-guide.html";
     showScreen("admin");
@@ -274,8 +275,8 @@ async function loadMasterManager() {
   if (!container || !(currentProfile && (currentProfile.is_admin || currentProfile.role === "admin"))) return;
   container.innerHTML = '<div class="empty">Завантаження місць…</div>';
   const results = await Promise.all([
-    supabaseClient.from("master_slots").select("*").order("slot_number"),
-    supabaseClient.from("profiles").select("id,full_name,role,is_admin,active,master_slot_id,salon_id,phone,specialty"),
+    supabaseClient.from("master_slots").select("*").eq("salon_id", currentProfile.salon_id).order("slot_number"),
+    supabaseClient.from("profiles").select("id,full_name,role,is_admin,active,master_slot_id,salon_id,phone,specialty").eq("salon_id", currentProfile.salon_id),
     supabaseClient.from("work_schedule").select("*").order("weekday")
   ]);
   const slotRes = results[0], profileRes = results[1], scheduleRes = results[2];
@@ -286,7 +287,8 @@ async function loadMasterManager() {
   }
   masterSlots = slotRes.data || [];
   masterProfiles = profileRes.data || [];
-  scheduleRows = scheduleRes.data || [];
+  const tenantMasterIds = new Set(masterSlots.map(function(slot){ return slot.id; }));
+  scheduleRows = (scheduleRes.data || []).filter(function(row){ return tenantMasterIds.has(row.master_id); });
   renderMasterManager();
 }
 function renderMasterManager() {
@@ -534,8 +536,8 @@ async function loadCalendar() {
   if (!box) return;
   box.innerHTML = '<div class="empty">Завантаження календаря…</div>';
   const [bookingRes, slotsRes, profilesRes] = await Promise.all([
-    supabaseClient.from("bookings").select("*").order("booking_time"),
-    supabaseClient.from("master_slots").select("id,slot_number,display_name").order("slot_number")
+    supabaseClient.from("bookings").select("*").eq("salon_id", currentProfile.salon_id).order("booking_time"),
+    supabaseClient.from("master_slots").select("id,slot_number,display_name").eq("salon_id", currentProfile.salon_id).order("slot_number")
   ]);
   if (bookingRes.error || slotsRes.error) {
     box.innerHTML = '<div class="empty">Не вдалося завантажити календар: ' + escapeHtml((bookingRes.error || slotsRes.error).message) + '</div>';
@@ -571,9 +573,9 @@ async function loadBookings() {
   const box = document.getElementById("bookings");
   box.innerHTML = '<div class="empty">Завантаження заявок…</div>';
   const [bookingRes, slotsRes, profilesRes] = await Promise.all([
-    supabaseClient.from("bookings").select("*").order("created_at", {ascending:false}),
-    supabaseClient.from("master_slots").select("id,slot_number,display_name,profile_id,enabled").order("slot_number"),
-    supabaseClient.from("profiles").select("id,active,role,is_admin")
+    supabaseClient.from("bookings").select("*").eq("salon_id", currentProfile.salon_id).order("created_at", {ascending:false}),
+    supabaseClient.from("master_slots").select("id,slot_number,display_name,profile_id,enabled").eq("salon_id", currentProfile.salon_id).order("slot_number"),
+    supabaseClient.from("profiles").select("id,active,role,is_admin").eq("salon_id", currentProfile.salon_id)
   ]);
   if (bookingRes.error || slotsRes.error || profilesRes.error) {
     box.innerHTML = '<div class="empty">Не вдалося завантажити записи: ' + escapeHtml((bookingRes.error || slotsRes.error || profilesRes.error).message) + '</div>';
@@ -714,7 +716,7 @@ function startBookingNotifications(sendExisting) {
 }
 async function checkForNewBookings(sendExisting) {
   if (!currentProfile || !(currentProfile.is_admin || currentProfile.role === "admin")) return;
-  const result = await supabaseClient.from("bookings").select("id,client_name,booking_date,booking_time,status").order("created_at",{ascending:false}).limit(100);
+  const result = await supabaseClient.from("bookings").select("id,client_name,booking_date,booking_time,status").eq("salon_id", currentProfile.salon_id).order("created_at",{ascending:false}).limit(100);
   if (result.error) return;
   const bookings = result.data || [];
   const ids = bookings.map(function(b){return b.id;});
@@ -741,7 +743,7 @@ async function changeStatus(id, status) {
     return;
   }
   const { error } = await supabaseClient.from("bookings")
-    .update({status:status,updated_at:new Date().toISOString()}).eq("id",id);
+    .update({status:status,updated_at:new Date().toISOString()}).eq("id",id).eq("salon_id", currentProfile.salon_id);
   if (error) showMessage("adminMessage", "Не вдалося змінити статус: " + error.message, false);
   else { showMessage("adminMessage", "Статус запису оновлено.", true); await loadBookings(); }
 }
