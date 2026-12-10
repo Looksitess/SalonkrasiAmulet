@@ -413,7 +413,7 @@ async function saveMasterSlot(slotId, options) {
   const slotUpdate = await supabaseClient.from("master_slots").update({
     display_name: display_name, phone: phone || null, specialty: specialty || null,
     enabled: enabled, updated_at: new Date().toISOString()
-  }).eq("id", slotId);
+  ]}).eq("id", slotId).eq("salon_id", currentProfile.salon_id);
   if (slotUpdate.error) {
     if (!options.silent) showMessage("adminMessage", slotUpdate.error.message, false);
     return false;
@@ -422,7 +422,7 @@ async function saveMasterSlot(slotId, options) {
   if (profile) {
     const patch = { full_name: display_name, phone: phone || null, specialty: specialty || null };
     if (!profile.is_admin && profile.role !== "admin") patch.active = enabled;
-    const profileUpdate = await supabaseClient.from("profiles").update(patch).eq("id", profile.id);
+    const profileUpdate = await supabaseClient.from("profiles").update(patch).eq("id", profile.id).eq("salon_id", currentProfile.salon_id);
     if (profileUpdate.error) {
       if (!options.silent) showMessage("adminMessage", "Дані місця збережено, але профіль не оновився: " + profileUpdate.error.message, false);
       return false;
