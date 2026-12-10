@@ -328,7 +328,7 @@ function renderMasterManager() {
         '<button type="button" onclick="createMasterAccount(\'' + slot.id + '\')">Створити акаунт</button></div></details>';
     }
     const adminRightsButton = profile && profile.role === "master" && profile.id !== currentProfile.id
-      ? '<button type="button" onclick="openMasterAdminDialog(\\'' + slot.id + '\\',' + (!profile.is_admin) + ')">' +
+      ? '<button type="button" onclick="openMasterAdminDialog(\'' + slot.id + '\',' + (!profile.is_admin) + ')">' +
         (profile.is_admin ? 'Скасувати права адміністратора' : 'Надати права адміністратора') + '</button>'
       : '';
     return '<article class="master-card" id="slot-' + slot.id + '">' +
