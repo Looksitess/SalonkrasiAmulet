@@ -120,7 +120,7 @@ async function loadVacations(){
 }
 async function deleteVacation(id){
  if(!confirm("Скасувати цей період відпустки? Після цього час знову може стати доступним для запису."))return;
- const {error}=await db.from("blocked_slots").delete().eq("id",id).like("reason","Відпустка:%");
+ const {error}=await db.from("blocked_slots").delete().eq("id",id).in("master_id",masters.map(m=>m.id)).like("reason","Відпустка:%");
  message("formMessage",error?"Не вдалося скасувати: "+error.message:"Відпустку скасовано.",""+(error?"err":"ok"));
  if(!error)await loadVacations();
 }
@@ -138,7 +138,7 @@ $("vacationForm").addEventListener("submit",async e=>{
  if(!master_id||!start||!end||end<start){message("formMessage","Перевірте майстра та дати. Кінцева дата не може бути раніше початкової.","err");return}
  const endExclusive=kyivDayAfter(end),startIso=kyivMidnight(start).toISOString(),endIso=kyivMidnight(endExclusive).toISOString();
  $("saveButton").disabled=true;
- const bookings=await db.from("bookings").select("id,booking_date,booking_time,client_name,status").or("master_id.eq."+master_id+",master_id.is.null").gte("booking_date",start).lte("booking_date",end).in("status",["new","confirmed"]).limit(10);
+ const bookings=await db.from("bookings").select("id,booking_date,booking_time,client_name,status").eq("salon_id",profile.salon_id).or("master_id.eq."+master_id+",master_id.is.null").gte("booking_date",start).lte("booking_date",end).in("status",["new","confirmed"]).limit(10);
  if(bookings.error){$("saveButton").disabled=false;message("formMessage","Не вдалося перевірити записи: "+bookings.error.message,"err");return}
  if(bookings.data?.length){$("saveButton").disabled=false;message("formMessage","У цей період уже є нові або підтверджені записи. Спочатку узгодьте їх із клієнтами, потім додайте відпустку.","err");return}
  const overlap=await db.from("blocked_slots").select("id").eq("master_id",master_id).lt("starts_at",endIso).gt("ends_at",startIso).limit(1);
