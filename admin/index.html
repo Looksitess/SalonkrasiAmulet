@@ -222,6 +222,7 @@ async function routeSession(session) {
       : { data: null };
     const salonName = salonResult.data?.name || "Салон";
     const salonSlug = salonResult.data?.slug || "";
+    BOOKING_NOTIFICATIONS_KEY = "salon_booking_notifications_enabled:" + (salonSlug || "amulet");
     document.title = salonName + " — адмін-панель";
     const heading = document.getElementById("adminHeading");
     if (heading) heading.textContent = "Адміністратор «" + salonName + "»";
@@ -664,7 +665,7 @@ function renderBookingGroups() {
 }
 let bookingNotificationTimer = null;
 let knownBookingIds = null;
-const BOOKING_NOTIFICATIONS_KEY = "salon_booking_notifications_enabled";
+let BOOKING_NOTIFICATIONS_KEY = "salon_booking_notifications_enabled:amulet";
 function syncBookingNotificationUI() {
   const enabled = localStorage.getItem(BOOKING_NOTIFICATIONS_KEY) === "true" &&
     ("Notification" in window) && Notification.permission === "granted";
