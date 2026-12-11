@@ -277,19 +277,30 @@ async function loadMasterManager() {
   container.innerHTML = '<div class="empty">Завантаження місць…</div>';
   const results = await Promise.all([
     supabaseClient.from("master_slots").select("*").eq("salon_id", currentProfile.salon_id).order("slot_number"),
-    supabaseClient.from("profiles").select("id,full_name,role,is_admin,active,master_slot_id,salon_id,phone,specialty").eq("salon_id", currentProfile.salon_id),
-    supabaseClient.from("work_schedule").select("*").order("weekday")
+    supabaseClient.from("profiles").select("id,full_name,role,is_admin,active,master_slot_id,salon_id,phone,specialty").eq("salon_id", currentProfile.salon_id)
   ]);
-  const slotRes = results[0], profileRes = results[1], scheduleRes = results[2];
-  if (slotRes.error || profileRes.error || scheduleRes.error) {
+  const slotRes = results[0], profileRes = results[1];
+  if (slotRes.error || profileRes.error) {
     container.innerHTML = '<div class="empty">Не вдалося завантажити майстрів: ' +
-      escapeHtml((slotRes.error || profileRes.error || scheduleRes.error).message) + '</div>';
+      escapeHtml((slotRes.error || profileRes.error).message) + '</div>';
     return;
   }
   masterSlots = slotRes.data || [];
   masterProfiles = profileRes.data || [];
-  const tenantMasterIds = new Set(masterSlots.map(function(slot){ return slot.id; }));
-  scheduleRows = (scheduleRes.data || []).filter(function(row){ return tenantMasterIds.has(row.master_id); });
+  const tenantMasterIds = masterSlots.map(function(slot){ return slot.id; });
+  if (!tenantMasterIds.length) {
+    scheduleRows = [];
+    renderMasterManager();
+    return;
+  }
+  const scheduleRes = await supabaseClient.from("work_schedule").select("*")
+    .in("master_id", tenantMasterIds).order("weekday");
+  if (scheduleRes.error) {
+    container.innerHTML = '<div class="empty">Не вдалося завантажити графік: ' +
+      escapeHtml(scheduleRes.error.message) + '</div>';
+    return;
+  }
+  scheduleRows = scheduleRes.data || [];
   renderMasterManager();
 }
 function renderMasterManager() {
@@ -485,6 +496,10 @@ async function removeMaster(slotId) {
 }
 
 async function saveMasterSchedule(slotId) {
+  if (!currentProfile || !masterSlots.some(function(slot){ return slot.id === slotId && slot.salon_id === currentProfile.salon_id; })) {
+    showMessage("adminMessage", "Не вдалося підтвердити майстра для цього салону.", false);
+    return;
+  }
   const card = document.getElementById("slot-" + slotId);
   if (!card) return;
   const rows = Array.from(card.querySelectorAll(".week-row")).map(function(row) {
