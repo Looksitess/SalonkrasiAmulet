@@ -485,8 +485,12 @@ footer{padding:24px 0;font-size:13px}
 .seasonal-mark{width:42px;height:42px;font-size:20px}
 @media(max-width:768px){
   .container{padding-left:16px;padding-right:16px}
-  header{padding:11px 0}
+  .main-top-nav{display:flex;align-items:center;justify-content:center;gap:12px;flex:1;min-width:0;flex-wrap:wrap}.main-top-nav a{color:var(--text,#302c27);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;padding:7px 8px;border-radius:8px;transition:background .2s,color .2s}.main-top-nav a:hover,.main-top-nav a:focus-visible{background:rgba(190,155,103,.14);color:#8b6835}
+header{padding:11px 0}
   header .container{gap:6px!important;padding-left:10px!important;padding-right:10px!important;flex-wrap:nowrap!important}
+  .main-top-nav{order:5;flex:1 0 100%;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;gap:6px;padding:4px 0 2px;scrollbar-width:thin}
+  .main-top-nav a{font-size:11px;padding:6px 8px;flex:0 0 auto}
+
   .logo{width:104px!important;height:34px!important;flex-basis:104px!important}
   .logo img{max-height:34px!important}
   .header-booking-btn{padding:7px 9px!important;min-height:31px!important;font-size:11px!important}
@@ -529,7 +533,13 @@ footer{padding:24px 0;font-size:13px}
         <div class="container">
             <a href="./index.html" class="logo" aria-label="АМУЛЕТ — сімейний салон краси"><img src="./assets/amulet-logo.svg?v=3" alt="Логотип салону краси АМУЛЕТ" width="770" height="250"></a>
             <a href="#booking" data-booking class="btn btn-primary header-booking-btn">Записатися</a>
-            <a class="forum-nav-link" href="./forum.html">Форум</a>
+            <nav class="main-top-nav" aria-label="Основні розділи">
+                <a href="#services">Послуги</a>
+                <a href="#gallery">Галерея</a>
+                <a href="#reviews">Відгуки</a>
+                <a href="#contacts">Контакти</a>
+                <a href="./forum.html">Форум</a>
+            </nav>
             <div class="header-contacts">
                 <a href="tel:0680006311" class="phone-link" aria-label="Зателефонувати: 068 000 63 11"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>068 000 63 11</span></a>
             </div>
